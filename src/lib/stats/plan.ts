@@ -34,9 +34,9 @@ const STATE_NAMES: Record<string, string> = {
     power_electrical_external: 'Electrical power (external meter)',
     power_thermal_external: 'Thermal power (external meter)',
     hours_day: 'Operating hours today',
-    hours_total: 'Operating hours since start',
+    hours_total: 'Operating hours since adapter start',
     starts_day: 'Starts today',
-    starts_total: 'Starts since start',
+    starts_total: 'Starts since adapter start',
     short_runs_day: 'Short runs today (under 10 minutes)',
     intensity: 'Current CO₂ intensity of the electricity',
 };

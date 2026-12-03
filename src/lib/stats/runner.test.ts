@@ -144,6 +144,7 @@ describe('StatsRunner', () => {
         await start(host);
         running(host);
         host.advance(0);
+        await Promise.resolve(); // the objects of the compressor that just answered are created
         for (let i = 0; i < 120; i++) {
             running(host);
             host.set('energy_heating', 1000 + (9 * i) / 120, 'slow');

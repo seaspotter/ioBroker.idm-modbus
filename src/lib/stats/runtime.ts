@@ -21,6 +21,8 @@ export interface CompressorData {
     lastAt: number;
     /** start of the current run in ms (only while running) */
     runStart: number | null;
+    /** true once the status register delivered a value (or the saved counters show use); a unit without this compressor never gets one */
+    present: boolean;
 }
 
 /** Runtime, starts and short cycles of one compressor, derived from its status register. */
@@ -35,6 +37,7 @@ export class CompressorTracker {
         running: null,
         lastAt: 0,
         runStart: null,
+        present: false,
     };
 
     /** @param maxGapMs longest interval that still counts as continuous operation */
@@ -54,6 +57,9 @@ export class CompressorTracker {
             d.hoursDay = 0;
             d.startsDay = 0;
             d.shortRunsDay = 0;
+        }
+        if (running !== null) {
+            d.present = true;
         }
         if (running === null) {
             d.running = null;
@@ -112,6 +118,8 @@ export class CompressorTracker {
             running: null,
             lastAt: 0,
             runStart: null,
+            // data saved before this flag existed: a compressor that ever counted something is there
+            present: data.present === true || num(data.hoursTotal) > 0 || num(data.startsTotal) > 0,
         };
     }
 }

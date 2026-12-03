@@ -735,8 +735,15 @@ class IdmModbus extends utils.Adapter {
                 },
                 subscribe: id => this.subscribeForeignStates(id),
                 foreignState: id => this.foreignState(id),
+                removeTree: id => this.removeTree(id),
             },
-            { settings, circuits, intervalsMs, tickMs: intervalsMs.fast },
+            {
+                settings,
+                circuits,
+                intervalsMs,
+                tickMs: intervalsMs.fast,
+                removeInactive: this.config.removeInactiveStates === true,
+            },
         );
         await this.stats.start();
         this.log.info('Statistics started');
