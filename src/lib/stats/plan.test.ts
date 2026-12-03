@@ -4,8 +4,13 @@ import { LANGUAGES, type Dictionary, missingLanguages } from '../translations';
 import { StatsEngine } from './engine';
 import { planStatsObjects, USED_TEXTS } from './plan';
 
-const engine = (external: boolean): StatsEngine =>
-    new StatsEngine({
+/**
+ * An engine whose two compressors have answered before (only compressors that exist get states).
+ *
+ * @param external with external meters
+ */
+const engine = (external: boolean): StatsEngine => {
+    const created = new StatsEngine({
         externalElectricalCounter: external,
         externalElectricalPower: external,
         externalHeatCounter: external,
@@ -19,6 +24,10 @@ const engine = (external: boolean): StatsEngine =>
         externalMaxAgeMs: 120000,
         dateKey: ms => new Date(ms).toISOString().slice(0, 10),
     });
+    const seen = { date: '2026-03-10', present: true };
+    created.restore({ version: 1, compressors: [seen, seen] } as never);
+    return created;
+};
 
 describe('statistics state plan', () => {
     for (const external of [false, true]) {

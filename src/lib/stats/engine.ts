@@ -360,6 +360,9 @@ export class StatsEngine {
         }
         this.compressorTrackers.forEach((tracker, index) => {
             const c = tracker.snapshot;
+            if (!c.present) {
+                return; // the unit has no such compressor (its status register never answered): no states for it
+            }
             const prefix = `stats.runtime.compressor${index + 1}`;
             out[`${prefix}.hours_day`] = round(c.hoursDay, 1);
             out[`${prefix}.hours_total`] = round(c.hoursTotal, 1);

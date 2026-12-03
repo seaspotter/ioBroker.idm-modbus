@@ -112,7 +112,7 @@ export function parseInfoTable(html: string): IoItem[] {
  * @param node the tree or a part of it
  * @param id page id, e.g. `INFOAIN`
  */
-function findPage(node: unknown, id: string): { value?: unknown } | null {
+export function findPage(node: unknown, id: string): { value?: unknown } | null {
     if (Array.isArray(node)) {
         for (const child of node) {
             const found = findPage(child, id);

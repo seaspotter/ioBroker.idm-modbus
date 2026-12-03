@@ -56,9 +56,7 @@
         "COP now (internal)": "COP aktuell (intern)",
         "COP now (external)": "COP aktuell (extern)",
         "Operating hours today": "Betriebsstunden heute",
-        "Operating hours since start": "Betriebsstunden seit Start",
         "Starts today": "Starts heute",
-        "Starts since start": "Starts seit Start",
         "Short runs today (under 10 minutes)": "Kurze Läufe heute (unter 10 Minuten)",
         "Statistics data (internal)": "Statistikdaten (intern)",
         "From thermal power register (comparison)": "Aus Wärmeleistungsregister (zum Vergleich)",
@@ -148,6 +146,15 @@
         "Diagram settings": "Diagramm-Einstellungen",
         "Support files": "Support-Dateien",
         "Electrical power (external meter)": "Elektrische Leistung (externer Zähler)",
-        "Thermal power (external meter)": "Thermische Leistung (externer Zähler)"
+        "Thermal power (external meter)": "Thermische Leistung (externer Zähler)",
+        "System information": "Systeminformationen",
+        "Software version": "Software Version",
+        "Controller online time": "Regler Online",
+        "Second heat generator": "2. Wärmeerzeuger",
+        "Operating hours by operating state": "Laufzeit nach Betriebszustand",
+        "Operating hours since adapter start": "Betriebsstunden seit Adapterstart",
+        "Starts since adapter start": "Starts seit Adapterstart",
+        "Operating hours in total (Navigator)": "Laufzeit gesamt (Navigator)",
+        "Starts in total (Navigator)": "Schaltzyklen gesamt (Navigator)"
     }
 }

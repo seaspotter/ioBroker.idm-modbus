@@ -39,6 +39,8 @@ export interface StatsHost {
     foreignUnit(id: string): Promise<string | undefined>;
     /** subscribe to a foreign state */
     subscribe(id: string): void;
+    /** remove an object and everything below it (objects with custom settings stay); only called with "remove inactive states" on */
+    removeTree?(id: string): Promise<void>;
     /** current value of a foreign state */
     foreignState(id: string): Promise<ForeignState | null>;
 }
@@ -53,6 +55,8 @@ export interface RunnerOptions {
     intervalsMs: Record<PollGroup, number>;
     /** how often the statistics are calculated, in ms */
     tickMs: number;
+    /** remove the states of compressors the unit does not have (the user's "remove inactive states" option) */
+    removeInactive?: boolean;
 }
 
 const POWER_FACTORS: Record<string, number> = { kW: 1, W: 0.001, MW: 1000 };
@@ -83,6 +87,10 @@ export class StatsRunner {
     private readonly published = new Map<string, number | null>();
     private ticks = 0;
     private readonly reported = new Set<string>();
+    /** ids whose objects were asked for; an output that is not in here yet (a compressor that answered late) gets them first */
+    private readonly planned = new Set<string>();
+    /** ids whose objects exist, only these are written */
+    private readonly ready = new Set<string>();
 
     /**
      * @param host adapter services
@@ -131,9 +139,11 @@ export class StatsRunner {
         } catch {
             this.host.log.warn('The saved statistics could not be read and are ignored; they start from zero');
         }
-        await this.host.createObjects(
-            planStatsObjects(Object.keys(this.engine.outputs(this.host.now())), this.options.settings.currency),
-        );
+        const ids = Object.keys(this.engine.outputs(this.host.now()));
+        ids.forEach(id => this.planned.add(id));
+        await this.host.createObjects(planStatsObjects(ids, this.options.settings.currency));
+        ids.forEach(id => this.ready.add(id));
+        await this.removeAbsentCompressors();
         await this.connectExternalSources();
         this.ticker.start(() => this.tick(), this.options.tickMs);
         this.persistTicker.start(() => this.persist(), STATS_PERSIST_INTERVAL_MS);
@@ -153,6 +163,22 @@ export class StatsRunner {
         this.persist();
         this.publishAll();
         this.host.log.info('The statistics were reset');
+    }
+
+    /** Drop the states of compressors the unit does not have (older versions created all four); only with "remove inactive states". */
+    private async removeAbsentCompressors(): Promise<void> {
+        if (!this.options.removeInactive || !this.host.removeTree) {
+            return;
+        }
+        const present = new Set(
+            Object.keys(this.engine.outputs(this.host.now())).map(id => /^stats\.runtime\.compressor\d+/.exec(id)?.[0]),
+        );
+        for (let n = 1; n <= 4; n++) {
+            const id = `stats.runtime.compressor${n}`;
+            if (!present.has(id)) {
+                await this.host.removeTree(id);
+            }
+        }
     }
 
     private async connectExternalSources(): Promise<void> {
@@ -310,7 +336,21 @@ export class StatsRunner {
     private publishAll(): void {
         const outputs = this.engine.outputs(this.host.now());
         const refresh = this.ticks % REFRESH_EVERY_TICKS === 0;
+        const fresh = Object.keys(outputs).filter(id => !this.planned.has(id));
+        if (fresh.length) {
+            // a compressor whose status register answered only now: create its objects, its values follow with the next tick
+            fresh.forEach(id => this.planned.add(id));
+            void this.host
+                .createObjects(planStatsObjects(fresh, this.options.settings.currency))
+                .then(() => fresh.forEach(id => this.ready.add(id)))
+                .catch((error: Error) =>
+                    this.host.log.debug(`Statistics objects could not be created: ${error.message}`),
+                );
+        }
         for (const [id, value] of Object.entries(outputs)) {
+            if (!this.ready.has(id)) {
+                continue;
+            }
             if (refresh || !this.published.has(id) || this.published.get(id) !== value) {
                 this.published.set(id, value);
                 this.host.publish(id, value);

@@ -468,10 +468,27 @@ describe('StatsEngine outputs before any data', () => {
             'calc.hc.A.flow_deviation': null,
             'calc.cop_internal': null,
         });
-        expect(Object.keys(out)).to.include.members([
-            'stats.cost.day',
-            'stats.runtime.compressor2.starts_total',
-            'stats.cop.external.all.rolling365',
-        ]);
+        expect(Object.keys(out)).to.include.members(['stats.cost.day', 'stats.cop.external.all.rolling365']);
+        // a compressor gets states only once its status register has answered (a one-compressor unit has no compressor 2)
+        expect(Object.keys(out).filter(id => id.startsWith('stats.runtime.compressor'))).to.deep.equal([]);
+    });
+
+    it('adds the states of a compressor when its status register answers, and keeps saved ones', () => {
+        const engine = new StatsEngine(baseConfig({ compressors: 3 }));
+        const has = (n: number): boolean => `stats.runtime.compressor${n}.hours_day` in engine.outputs(T0);
+        engine.restore({
+            version: 1,
+            compressors: [
+                { date: '2026-03-10', hoursTotal: 12, startsTotal: 3 },
+                { date: '2026-03-10' },
+                { date: '2026-03-10' },
+            ],
+        } as never);
+        expect([has(1), has(2), has(3)]).to.deep.equal([true, false, false]); // counted before: there
+        const tracker = new CompressorTracker(() => 180000);
+        tracker.add(T0, '2026-03-10', null);
+        expect(tracker.snapshot.present).to.equal(false); // unknown is not "there"
+        tracker.add(T0 + MINUTE, '2026-03-10', false);
+        expect(tracker.snapshot.present).to.equal(true);
     });
 });

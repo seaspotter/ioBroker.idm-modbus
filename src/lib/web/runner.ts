@@ -15,6 +15,7 @@ import {
 } from './parse';
 import { parseIo } from './io';
 import { buildStatisticsStates } from './statistics';
+import { buildSystemInfoStates, parseSystemInfo } from './sysinfo';
 
 /** How often the heating circuit names are read again (they hardly ever change). */
 const CIRCUIT_NAMES_EVERY_MS = 3600000;
@@ -57,6 +58,8 @@ export class WebRunner {
     private statisticsBusy = false;
     private languageWarned = false;
     private statisticsObjects = new Set<string>();
+    private readonly systemObjects = new Set<string>();
+    private readonly systemValues = new Map<string, number | string | null>();
     private readonly io: IoPublisher;
     private readonly roomObjects: ManagedObjects;
     private readonly roomNameStates = new Set<string>();
@@ -170,7 +173,10 @@ export class WebRunner {
         }
     }
 
-    /** Inputs and outputs (sensors, digital inputs, analog and digital outputs) from the settings tree; a failure only skips them. */
+    /**
+     * Inputs and outputs (sensors, digital inputs, analog and digital outputs) and the system information from the settings tree
+     * (one request for both); a failure only skips them.
+     */
     private async publishIo(): Promise<void> {
         const settings = await this.host.getData('settings');
         if (!settings.ok) {
@@ -178,6 +184,31 @@ export class WebRunner {
             return;
         }
         await this.io.update(parseIo(settings.value));
+        await this.publishSystemInfo(settings.value);
+    }
+
+    /**
+     * Software version, lifetime hours and starts of the Navigator ("System Informationen"). Only changed values are written.
+     *
+     * @param settings the parsed `data/settings.php`
+     */
+    private async publishSystemInfo(settings: unknown): Promise<void> {
+        const info = parseSystemInfo(settings);
+        if (!info) {
+            return;
+        }
+        const states = buildSystemInfoStates(info);
+        const fresh = states.objects.filter(o => !this.systemObjects.has(o.id));
+        if (fresh.length) {
+            await this.host.createObjects(fresh);
+            fresh.forEach(o => this.systemObjects.add(o.id));
+        }
+        states.values.forEach((value, id) => {
+            if (!this.systemValues.has(id) || this.systemValues.get(id) !== value) {
+                this.systemValues.set(id, value);
+                this.host.publish(id, value);
+            }
+        });
     }
 
     private fail(message: string): void {
