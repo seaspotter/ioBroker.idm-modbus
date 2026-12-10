@@ -1,7 +1,7 @@
 import type { PlannedObject } from '../object-tree';
 import { FailureLog, type IntervalTimers, type Logger, Ticker } from '../runner-kit';
 import { IoPublisher, type IoHost } from './io-publisher';
-import { channelObject, stateObject } from './objects';
+import { channelObject, publishReachability, reachabilityObjects, stateObject } from './objects';
 import { ManagedObjects } from './managed';
 import type { Result } from '../modbus/result';
 import {
@@ -86,7 +86,7 @@ export class WebRunner {
         await this.host.createObjects([
             channelObject('web', 'Web interface'),
             channelObject('web.rooms', 'Rooms'),
-            stateObject('web.connected', 'Web interface reachable', 'boolean', 'indicator.reachable'),
+            ...reachabilityObjects(),
         ]);
         await this.tick();
         this.ticker.start(() => void this.tick(), this.options.intervalMs);
@@ -154,7 +154,7 @@ export class WebRunner {
                 return;
             }
             this.failures.clear();
-            this.host.publish('web.connected', true);
+            publishReachability((id, value) => this.host.publish(id, value), true);
             await this.publishRooms(parseRooms(rooms.value));
             await this.publishIo();
             if (this.host.now() - this.namesAt >= CIRCUIT_NAMES_EVERY_MS) {
@@ -212,7 +212,7 @@ export class WebRunner {
     }
 
     private fail(message: string): void {
-        this.host.publish('web.connected', false);
+        publishReachability((id, value) => this.host.publish(id, value), false);
         this.failures.report(`Web interface: ${message}`);
     }
 

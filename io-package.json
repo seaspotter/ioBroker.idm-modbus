@@ -326,6 +326,31 @@
             "native": {}
         },
         {
+            "_id": "info.unreachable",
+            "type": "state",
+            "common": {
+                "role": "indicator.maintenance.unreach",
+                "name": {
+                    "en": "Device or service unreachable",
+                    "de": "Gerät oder Dienst nicht erreichbar",
+                    "ru": "Устройство или служба недоступны",
+                    "pt": "Dispositivo ou serviço inacessível",
+                    "nl": "Apparaat of dienst onbereikbaar",
+                    "fr": "Appareil ou service inaccessible",
+                    "it": "Dispositivo o servizio irraggiungibile",
+                    "es": "Dispositivo o servicio inalcanzable",
+                    "pl": "Urządzenie lub usługa nieosiągalne",
+                    "uk": "Пристрій або служба недоступні",
+                    "zh-cn": "设备或服务无法访问"
+                },
+                "type": "boolean",
+                "read": true,
+                "write": false,
+                "def": true
+            },
+            "native": {}
+        },
+        {
             "_id": "info.lastSuccess",
             "type": "state",
             "common": {

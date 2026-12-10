@@ -2,7 +2,7 @@ import { FailureLog, type IntervalTimers, type Logger, Ticker } from '../runner-
 import { IoPublisher, type IoHost } from './io-publisher';
 import { parseInfoTable, type IoGroup, type IoItem } from './io';
 import type { Nav10Client } from './nav10-client';
-import { channelObject, stateObject } from './objects';
+import { channelObject, publishReachability, reachabilityObjects } from './objects';
 
 /** The setting pages of the Navigator 10 that hold the input/output tables (as Xerolux's idm-heatpump-api reads them). */
 export const NAV10_IO_SETTINGS: Record<IoGroup, string> = {
@@ -52,10 +52,7 @@ export class Nav10Runner {
 
     /** Create the base objects, read once and start the cycle. */
     public async start(): Promise<void> {
-        await this.host.createObjects([
-            channelObject('web', 'Web interface'),
-            stateObject('web.connected', 'Web interface reachable', 'boolean', 'indicator.reachable'),
-        ]);
+        await this.host.createObjects([channelObject('web', 'Web interface'), ...reachabilityObjects()]);
         await this.tick();
         this.ticker.start(() => void this.tick(), this.intervalMs);
         this.host.log.info(`Navigator 10 web interface module started, every ${this.intervalMs / 1000} s`);
@@ -92,7 +89,7 @@ export class Nav10Runner {
                 }
                 await this.host.sleep(REQUEST_PAUSE_MS);
             }
-            this.host.publish('web.connected', reached);
+            publishReachability((id, value) => this.host.publish(id, value), reached);
             if (reached) {
                 this.failures.clear();
                 if (complete) {
@@ -109,7 +106,7 @@ export class Nav10Runner {
     }
 
     private report(message: string): void {
-        this.host.publish('web.connected', false);
+        publishReachability((id, value) => this.host.publish(id, value), false);
         this.failures.report(`Navigator 10 web interface: ${message}`);
     }
 }

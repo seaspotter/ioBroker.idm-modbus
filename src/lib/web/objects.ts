@@ -37,3 +37,26 @@ export function stateObject(
         },
     };
 }
+
+/**
+ * The two reachability states of the web interface: `web.connected` (role `indicator.reachable`, deprecated but kept so that scripts and
+ * visualisations keep working) and its inverse `web.unreachable` (role `indicator.maintenance.unreach`, which the type detector of
+ * vis and iot needs to tell a device is offline).
+ */
+export function reachabilityObjects(): PlannedObject[] {
+    return [
+        stateObject('web.connected', 'Web interface reachable', 'boolean', 'indicator.reachable'),
+        stateObject('web.unreachable', 'Web interface unreachable', 'boolean', 'indicator.maintenance.unreach'),
+    ];
+}
+
+/**
+ * Publish both reachability states together, so that they can never disagree.
+ *
+ * @param publish sets a state (acknowledged)
+ * @param reached whether the web interface answered
+ */
+export function publishReachability(publish: (id: string, value: boolean) => void, reached: boolean): void {
+    publish('web.connected', reached);
+    publish('web.unreachable', !reached);
+}

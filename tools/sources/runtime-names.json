@@ -155,6 +155,8 @@
         "Operating hours since adapter start": "Betriebsstunden seit Adapterstart",
         "Starts since adapter start": "Starts seit Adapterstart",
         "Operating hours in total (Navigator)": "Laufzeit gesamt (Navigator)",
-        "Starts in total (Navigator)": "Schaltzyklen gesamt (Navigator)"
+        "Starts in total (Navigator)": "Schaltzyklen gesamt (Navigator)",
+        "Device or service unreachable": "Gerät oder Dienst nicht erreichbar",
+        "Web interface unreachable": "Weboberfläche nicht erreichbar"
     }
 }

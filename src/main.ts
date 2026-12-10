@@ -269,6 +269,7 @@ class IdmModbus extends utils.Adapter {
      */
     private async onReady(): Promise<void> {
         await this.setState('info.connection', false, true);
+        await this.setState('info.unreachable', true, true);
         await this.defineState('diag.scanStatus', 'Scan status', 'string', 'text');
         await this.initScanStatus();
         await this.defineState('diag.scanProgress', 'Scan progress', 'number', 'value', { unit: '%', def: 0 });
@@ -1049,6 +1050,7 @@ class IdmModbus extends utils.Adapter {
             },
             connection: connected => {
                 this.put('info.connection', connected, true);
+                this.put('info.unreachable', !connected, true);
             },
             invalid: (reg, detail) => {
                 this.invalidCounts.set(reg.id, (this.invalidCounts.get(reg.id) ?? 0) + 1);
