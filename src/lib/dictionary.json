@@ -7366,5 +7366,29 @@
         "pl": "Uruchomienia łącznie (Navigator)",
         "uk": "Всього запусків (Navigator)",
         "zh-cn": "启动次数总计（Navigator）"
+    },
+    "Device or service unreachable": {
+        "de": "Gerät oder Dienst nicht erreichbar",
+        "ru": "Устройство или служба недоступны",
+        "pt": "Dispositivo ou serviço inacessível",
+        "nl": "Apparaat of dienst onbereikbaar",
+        "fr": "Appareil ou service inaccessible",
+        "it": "Dispositivo o servizio irraggiungibile",
+        "es": "Dispositivo o servicio inalcanzable",
+        "pl": "Urządzenie lub usługa nieosiągalne",
+        "uk": "Пристрій або служба недоступні",
+        "zh-cn": "设备或服务无法访问"
+    },
+    "Web interface unreachable": {
+        "de": "Weboberfläche nicht erreichbar",
+        "ru": "Веб-интерфейс недоступен",
+        "pt": "Interface da Web inacessível",
+        "nl": "Webinterface onbereikbaar",
+        "fr": "Interface Web inaccessible",
+        "it": "Interfaccia web irraggiungibile",
+        "es": "Interfaz web inalcanzable",
+        "pl": "Interfejs sieciowy nieosiągalny",
+        "uk": "Веб-інтерфейс недоступний",
+        "zh-cn": "Web 界面无法访问"
     }
 }

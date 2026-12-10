@@ -4,6 +4,7 @@ import type { PlannedObject } from '../object-tree';
 import { WebClient } from './client';
 import { copOf, parseCircuitNames, parseRooms, parseStatistics } from './parse';
 import { WebRunner, type WebHost } from './runner';
+import { publishReachability, reachabilityObjects } from './objects';
 import { buildStatisticsStates } from './statistics';
 
 /** The shape of the real responses, with made-up names. */
@@ -198,12 +199,14 @@ describe('WebRunner', () => {
         expect(t.created).to.include.members([
             'web',
             'web.connected',
+            'web.unreachable',
             'web.rooms.101.temperature',
             'web.rooms.109.humidity',
         ]);
         expect(t.published.get('web.rooms.101.name')).to.equal('Room One');
         expect(t.published.get('web.rooms.109.temperature')).to.equal(null);
         expect(t.published.get('web.connected')).to.equal(true);
+        expect(t.published.get('web.unreachable')).to.equal(false);
         expect(t.roomNames).to.include('1.1=Room One').and.include('1.9=Room Nine');
         expect(t.circuitNames).to.deep.equal(['A=Circuit One']);
     });
@@ -263,10 +266,12 @@ describe('WebRunner', () => {
         await t.runner.start();
         await t.runner.tick();
         expect(t.published.get('web.connected')).to.equal(false);
+        expect(t.published.get('web.unreachable')).to.equal(true); // always the inverse of web.connected
         expect(t.log.filter(l => l.startsWith('warn'))).to.have.length(1);
         up = true;
         await t.runner.tick();
         expect(t.published.get('web.connected')).to.equal(true);
+        expect(t.published.get('web.unreachable')).to.equal(false);
     });
 });
 
@@ -384,5 +389,22 @@ describe('web statistics', () => {
         });
         expect((await client.getData('settings.php')).ok).to.equal(false);
         expect(JSON.stringify(await client.getData('../etc/passwd'))).to.contain('not read by the adapter');
+    });
+});
+
+describe('reachability states', () => {
+    it('gives the deprecated reachable state and its inverse the roles the type detector needs', () => {
+        const roles = Object.fromEntries(
+            reachabilityObjects().map(o => [o.id, (o.object.common as { role: string }).role]),
+        );
+        expect(roles).to.deep.equal({
+            'web.connected': 'indicator.reachable',
+            'web.unreachable': 'indicator.maintenance.unreach',
+        });
+        const written: Record<string, boolean> = {};
+        publishReachability((id, value) => void (written[id] = value), true);
+        expect(written).to.deep.equal({ 'web.connected': true, 'web.unreachable': false });
+        publishReachability((id, value) => void (written[id] = value), false);
+        expect(written).to.deep.equal({ 'web.connected': false, 'web.unreachable': true });
     });
 });

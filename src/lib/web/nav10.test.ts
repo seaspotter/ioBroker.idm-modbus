@@ -139,6 +139,7 @@ describe('Nav10Runner', () => {
         const t = make({}, ['B33']);
         await t.runner.start();
         expect(t.published.get('web.connected')).to.equal(true);
+        expect(t.published.get('web.unreachable')).to.equal(false);
         expect(t.published.get('web.io.sensors.b2')).to.equal(12.5);
         expect(t.published.get('web.io.digital_in.b1')).to.equal(true);
         expect(t.published.get('web.io.analog_out.m22')).to.equal(40);
@@ -151,6 +152,7 @@ describe('Nav10Runner', () => {
         await t.runner.start();
         await t.runner.tick();
         expect(t.published.get('web.connected')).to.equal(false);
+        expect(t.published.get('web.unreachable')).to.equal(true);
         expect(t.log.filter(l => l.startsWith('warn'))).to.have.length(1);
         expect(t.log.join('\n')).to.contain('rejected the PIN').and.to.not.contain('p@ss');
     });
