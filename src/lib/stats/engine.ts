@@ -210,10 +210,10 @@ export class StatsEngine {
                 this.ledger.addThermal(date, mode, step.delta);
             }
         }
-        this.compressorTrackers.forEach((tracker, index) =>
-            tracker.add(inputs.now, date, inputs.compressors[index] ?? null),
-        );
         // operating mode 8 is defrost (spec Modul A); a cycle counts as a "start", its duration as "hours"
+        this.compressorTrackers.forEach((tracker, index) =>
+            tracker.add(inputs.now, date, inputs.compressors[index] ?? null, inputs.mode === 8),
+        );
         this.defrostTracker.add(inputs.now, date, inputs.mode === null ? null : inputs.mode === 8);
     }
 

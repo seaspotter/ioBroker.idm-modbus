@@ -50,6 +50,15 @@ describe('system information of the web interface', () => {
         expect(info?.runtime.heating).to.equal(13951.2); // the unreadable second row did not overwrite it
     });
 
+    it('ignores a negative counter', () => {
+        const info = parseSystemInfo(
+            settings(
+                '<table><tr><td>Schaltzyklen Stufe 1</td><td>-3.0</td></tr><tr><td>Laufzeit Stufe 1</td><td>5.0h</td></tr></table>',
+            ),
+        );
+        expect(info?.stages[1]).to.deep.equal({ hours: 5, cycles: null });
+    });
+
     it('returns null without the page and reads several stages', () => {
         expect(parseSystemInfo({})).to.equal(null);
         expect(parseSystemInfo(settings(42 as unknown as string))).to.equal(null);

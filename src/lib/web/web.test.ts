@@ -324,6 +324,22 @@ describe('web statistics', () => {
         ).to.deep.equal({});
     });
 
+    it('drops negative counter readings', () => {
+        const table = parseStatistics({
+            data: {
+                unitTotal: 'kWh',
+                total: [
+                    { name: 'Heizen', value: -5 },
+                    { name: 'Kühlen', value: 7 },
+                ],
+                daily: [{ name: '10.10', values: [[-1, 2]] }],
+            },
+            items: [[{ name: 'Heizen' }, { name: 'Kühlen' }]],
+        });
+        expect(table?.total).to.deep.equal({ cooling: 7 });
+        expect(table?.daily[0].values).to.deep.equal({ heating: 0, cooling: 2 }); // the negative reading counts as missing (0)
+    });
+
     it('takes minutes for the runtime totals and rejects a unit of the other kind', () => {
         const rows = [[{ name: 'Heizen' }]];
         const total = (unitTotal: string, kind: 'h' | 'kWh'): unknown =>

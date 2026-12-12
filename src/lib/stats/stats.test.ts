@@ -459,6 +459,41 @@ describe('defrost statistics', () => {
     });
 });
 
+describe('CompressorTracker and defrost', () => {
+    it('does not count a run that begins in defrost as a start or a short run, but counts its hours', () => {
+        const tracker = new CompressorTracker(() => HOUR); // the samples are minutes apart here
+        const day = '2026-03-10';
+        tracker.add(T0, day, true);
+        tracker.add(T0 + 30 * MINUTE, day, false); // a normal run ends
+        // the controller stops for the defrost reversal and runs five minutes in defrost mode
+        tracker.add(T0 + 31 * MINUTE, day, true, true);
+        tracker.add(T0 + 33 * MINUTE, day, true, true);
+        tracker.add(T0 + 36 * MINUTE, day, false);
+        const c = tracker.snapshot;
+        expect(c.startsTotal).to.equal(0); // the first sample is no start, the defrost run is none either
+        expect(c.shortRunsDay).to.equal(0);
+        expect(c.hoursTotal).to.be.closeTo(0.5 + 5 / 60, 0.01);
+        // the next ordinary start counts again, and a short ordinary run is still a short run
+        tracker.add(T0 + 40 * MINUTE, day, true);
+        tracker.add(T0 + 44 * MINUTE, day, false);
+        expect(tracker.snapshot.startsTotal).to.equal(1);
+        expect(tracker.snapshot.shortRunsDay).to.equal(1);
+    });
+
+    it('feeds the operating mode of the Navigator (8 = defrost) to the compressors', () => {
+        const engine = new StatsEngine(baseConfig({ compressors: 1 }));
+        const input = (at: number, running: boolean, mode: number): TickInputs =>
+            tick(at, { compressors: [running], mode });
+        engine.tick(input(T0, false, 1));
+        engine.tick(input(T0 + 30 * SECOND, true, 8));
+        engine.tick(input(T0 + 60 * SECOND, true, 8));
+        expect(engine.outputs(T0 + 60 * SECOND)['stats.runtime.compressor1.starts_total']).to.equal(0);
+        engine.tick(input(T0 + 90 * SECOND, false, 1));
+        engine.tick(input(T0 + 120 * SECOND, true, 1));
+        expect(engine.outputs(T0 + 120 * SECOND)['stats.runtime.compressor1.starts_total']).to.equal(1);
+    });
+});
+
 describe('StatsEngine outputs before any data', () => {
     it('lists every key already (null) so that the states can be created at start', () => {
         const engine = new StatsEngine(baseConfig({ externalElectricalPower: true, pricing: true, compressors: 2 }));

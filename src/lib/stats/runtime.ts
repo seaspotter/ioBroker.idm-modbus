@@ -49,8 +49,10 @@ export class CompressorTracker {
      * @param at time of the sample in ms
      * @param date local date key of that time
      * @param running true = running, false = stopped, null = unknown or not present
+     * @param inDefrost true while the operating mode is defrost: a run that begins then belongs to the defrost event (the Navigator 10
+     *   stops the compressor for the defrost reversal and runs it about five minutes in defrost), so it is neither a start nor a short run
      */
-    public add(at: number, date: string, running: boolean | null): void {
+    public add(at: number, date: string, running: boolean | null, inDefrost = false): void {
         const d = this.data;
         if (d.date !== date) {
             d.date = date;
@@ -73,11 +75,13 @@ export class CompressorTracker {
             d.hoursTotal += hours;
         }
         if (running && d.running === false) {
-            d.startsDay++;
-            d.startsTotal++;
-            d.runStart = at;
+            if (!inDefrost) {
+                d.startsDay++;
+                d.startsTotal++;
+            }
+            d.runStart = inDefrost ? null : at;
         } else if (running && d.running === null) {
-            d.runStart = at;
+            d.runStart = inDefrost ? null : at;
         } else if (!running && d.running === true && d.runStart !== null && at - d.runStart < SHORT_RUN_MS) {
             d.shortRunsDay++;
         }
