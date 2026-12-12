@@ -179,8 +179,8 @@ export function parseStatistics(json: unknown, unit?: 'h' | 'kWh'): WebStatistic
             if (Array.isArray(row)) {
                 (row as unknown[]).forEach((value, c) => {
                     const slug = slugs[r]?.[c];
-                    if (slug && typeof value === 'number' && Number.isFinite(value)) {
-                        values[slug] = value;
+                    if (slug && typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+                        values[slug] = value; // a counter is never negative
                     }
                 });
             }
@@ -195,7 +195,7 @@ export function parseStatistics(json: unknown, unit?: 'h' | 'kWh'): WebStatistic
     if (Number.isFinite(factor) && Array.isArray(data.total)) {
         for (const entry of data.total as { name?: unknown; value?: unknown }[]) {
             const slug = CATEGORY_NAMES[text(entry?.name).trim().toLowerCase()];
-            if (slug && typeof entry.value === 'number' && Number.isFinite(entry.value)) {
+            if (slug && typeof entry.value === 'number' && Number.isFinite(entry.value) && entry.value >= 0) {
                 total[slug] = entry.value * factor;
             }
         }

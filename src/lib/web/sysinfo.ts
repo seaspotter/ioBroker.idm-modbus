@@ -44,7 +44,7 @@ const RUNTIME_LABELS: Record<string, SystemRuntimeKind> = {
  * @param text the cell
  */
 function numberOf(text: string): number | null {
-    const match = /^(-?\d+(?:\.\d+)?)\s*h?$/.exec(text);
+    const match = /^(\d+(?:\.\d+)?)\s*h?$/.exec(text); // counters are never negative
     return match ? Number(match[1]) : null;
 }
 
