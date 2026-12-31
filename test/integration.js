@@ -433,7 +433,8 @@ tests.integration(path.join(__dirname, '..'), {
                         await new Promise(resolve => setTimeout(resolve, 250));
                     }
                     expect(server.registers[1712]).to.equal(1);
-                    expect((await waitForState(harness, 'dhw.boost_status', 10000)).val).to.equal('running');
+                    // wait for the value: the status follows the register write by a moment, and a slow runner reads the old 'idle' otherwise
+                    expect((await waitForState(harness, 'dhw.boost_status', 10000, 'running')).val).to.equal('running');
                     await set('dhw.boost_stop', true);
                     const stopEnd = Date.now() + 20000;
                     while (server.registers[1712] !== 0 && Date.now() < stopEnd) {
